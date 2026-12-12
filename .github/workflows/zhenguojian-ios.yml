@@ -1,0 +1,41 @@
+name: 真果鉴 iOS
+on:
+  push:
+    branches: [build/zhenguojian-ios-v090]
+    paths: [.github/workflows/zhenguojian-ios.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GOPROXY: https://proxy.golang.org,direct
+      GOSUMDB: sum.golang.org
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kuoluoss/zhenguojian
+          ref: 016e321fa22422c09be8b68ce51fb4f2768e70f2
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: 构建未签名真果鉴
+        run: |
+          xcodebuild -version
+          pod --version
+          flutter precache --ios
+          python3 scripts/build_ios.py --edition all
+          unzip -tq dist/ios/zhenguojian-*-ios-unsigned.ipa
+          cd dist/ios
+          shasum -a 256 -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zhenguojian-ios-unsigned
+          path: dist/ios/
+          if-no-files-found: error

@@ -30,6 +30,7 @@ jobs:
           xcodebuild -version
           pod --version
           flutter precache --ios
+          flutter pub get
           python3 scripts/build_ios.py --edition all
           unzip -tq dist/ios/zhenguojian-*-ios-unsigned.ipa
           cd dist/ios
